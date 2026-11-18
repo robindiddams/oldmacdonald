@@ -1,0 +1,40 @@
+package cmd
+
+import (
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+)
+
+const caPath = "ca/rootCA.crt"
+
+func serveHTTP(addr, dataDir string) error {
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/" {
+			http.NotFound(w, r)
+			return
+		}
+		log.Printf("[http] %s %s %s", r.RemoteAddr, r.Method, r.URL.Path)
+		fmt.Fprint(w, farmhousePage())
+	})
+
+	mux.HandleFunc("/ca.crt", func(w http.ResponseWriter, r *http.Request) {
+		path := filepath.Join(dataDir, caPath)
+		b, err := os.ReadFile(path)
+		if err != nil {
+			http.Error(w, "No CA certificate yet. Run: oldmacdonald ca init", http.StatusNotFound)
+			return
+		}
+		log.Printf("[http] %s downloaded CA cert", r.RemoteAddr)
+		w.Header().Set("Content-Type", "application/x-x509-ca-cert")
+		w.Header().Set("Content-Disposition", `attachment; filename="oldmacdonald-root-ca.crt"`)
+		_, _ = w.Write(b)
+	})
+
+	log.Printf("[http] farmhouse listening on %s", addr)
+	return http.ListenAndServe(addr, mux)
+}
