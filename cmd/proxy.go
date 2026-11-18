@@ -216,15 +216,12 @@ func (p *proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 		hostname = h
 	}
 
-	// The fence: default deny. Check BEFORE accepting the tunnel, so the
-	// client gets a clean 403 on the CONNECT instead of a TLS error.
-	if !p.policy.allows(hostname) {
-		log.Printf("[policy] BLOCKED CONNECT %s", hostname)
+	// The fence: default deny. Still MITM the tunnel so the client's browser
+	// renders the fence page itself (over TLS) instead of a proxy error.
+	fenced := !p.policy.allows(hostname)
+	if fenced {
+		log.Printf("[policy] BLOCKED CONNECT %s (serving fence page in-tunnel)", hostname)
 		tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: "CONNECT", Host: hostname, Status: 403, Err: "blocked"})
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.WriteHeader(http.StatusForbidden)
-		fmt.Fprint(w, blockedPage(hostname))
-		return
 	}
 
 	hijacker, ok := w.(http.Hijacker)
@@ -261,6 +258,16 @@ func (p *proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
+
+		// Fenced tunnel: render the fence page in the browser, over TLS.
+		if fenced {
+			body := blockedPage(hostname)
+			fmt.Fprintf(tlsConn,
+				"HTTP/1.1 403 Forbidden\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s",
+				len(body), body)
+			return
+		}
+
 		req.URL.Scheme = "https"
 		req.URL.Host = host
 		req.RequestURI = ""
