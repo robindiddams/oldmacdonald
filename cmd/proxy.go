@@ -171,8 +171,21 @@ func (p *proxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 	last := strings.ToLower(hostOnly)
 	last = strings.TrimSuffix(last, ".")
 	if _, isFarm := farmRecords[last+"."]; isFarm {
-		log.Printf("[http] %s %s %s (local, via proxy)", r.RemoteAddr, r.Method, r.URL.Host)
-		fmt.Fprint(w, farmhousePage(tlog.recent(25), p.policy.list()))
+		if r.URL.Path == "/" {
+			log.Printf("[http] %s %s %s (local, via proxy)", r.RemoteAddr, r.Method, r.URL.Host)
+			fmt.Fprint(w, farmhousePage(tlog.recent(25), p.policy.list()))
+			return
+		}
+		// Farm subpaths (/allow, /deny, /ca.crt): hand to the local HTTP server.
+		r.URL.Scheme = "http"
+		r.URL.Host = farmHTTPAddr
+		r.RequestURI = ""
+		resp, err := p.transport.RoundTrip(r)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadGateway)
+			return
+		}
+		copyHeaderAndClose(w, resp)
 		return
 	}
 

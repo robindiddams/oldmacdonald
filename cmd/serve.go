@@ -12,6 +12,10 @@ const (
 	imacIP = "10.0.0.2"
 )
 
+// farmHTTPAddr is where the farmhouse HTTP server listens; used by the proxy
+// to route farm subpaths (panel actions) to it. Set from --http-addr at serve.
+var farmHTTPAddr = farmIP + ":80"
+
 var serveCmd = &cobra.Command{
 	Use:   "serve",
 	Short: "Run the farmhouse: DNS resolver + control panel",
@@ -31,6 +35,7 @@ var serveCmd = &cobra.Command{
 		}
 		pol := loadPolicy(dataDir)
 		log.Printf("[policy] loaded allow list: %d entries", len(pol.Allowed))
+		farmHTTPAddr = httpAddr
 
 		upstreams := upstreamsFromResolvConf()
 		if upstreamFlag != "" {
