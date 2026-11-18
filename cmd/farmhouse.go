@@ -75,6 +75,20 @@ table.status td.k { background: #dce6f1; font-weight: bold; width: 40%%; }
   </div>
 
   <div class="panel">
+    <h2>Set Up the HTTPS Proxy</h2>
+    <p>Route this Mac's web traffic through the farm gateway:</p>
+    <ol style="font-size: 12px; line-height: 1.6;">
+      <li>Apple menu &rarr; <b>System Preferences</b> &rarr; <b>Network</b></li>
+      <li>Select <b>Ethernet</b> (en0) &rarr; click <b>Advanced&hellip;</b> &rarr; <b>Proxies</b> tab</li>
+      <li>Check <b>Web Proxy (HTTP)</b> &mdash; set to <b>%s</b>, port <b>3128</b></li>
+      <li>Check <b>Secure Web Proxy (HTTPS)</b> &mdash; set to <b>%s</b>, port <b>3128</b></li>
+      <li>Click <b>OK</b>, then <b>Apply</b> (the ethernet link will bounce for a few seconds &mdash; normal)</li>
+      <li>Quit Safari fully (<b>&#8984;+Q</b>) and reopen it</li>
+    </ol>
+    <p style="font-size: 11px; color: #555;">Test: browse any site, then reload this page &mdash; your requests should appear in the Outbound Traffic table above. If you get a certificate warning, re-check step 3 of the CA install above.</p>
+  </div>
+
+  <div class="panel">
     <h2>Outbound Traffic (latest)</h2>
     <table class="status">
       <tr><td class="k">Time</td><td class="k">Method</td><td class="k">Request</td><td class="k">Status</td><td class="k">Bytes</td></tr>
@@ -88,7 +102,7 @@ table.status td.k { background: #dce6f1; font-weight: bold; width: 40%%; }
 </div>
 </body>
 </html>
-`, farmIP, imacIP, rows)
+`, farmIP, imacIP, farmIP, farmIP, rows)
 }
 
 func escapeHTML(s string) string {
