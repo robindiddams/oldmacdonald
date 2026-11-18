@@ -13,6 +13,7 @@ import (
 	"math/big"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -160,6 +161,19 @@ func (p *proxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 		p.handleConnect(w, r)
 		return
 	}
+	// Farm names are ours — never leave the farm. Serve the farmhouse directly.
+	hostOnly := r.URL.Host
+	if h, _, err := net.SplitHostPort(r.URL.Host); err == nil {
+		hostOnly = h
+	}
+	last := strings.ToLower(hostOnly)
+	last = strings.TrimSuffix(last, ".")
+	if _, isFarm := farmRecords[last+"."]; isFarm {
+		log.Printf("[http] %s %s %s (local, via proxy)", r.RemoteAddr, r.Method, r.URL.Host)
+		fmt.Fprint(w, farmhousePage(tlog.recent(25)))
+		return
+	}
+
 	// Plain-HTTP proxy request (absolute URI). Forward honestly.
 	entry := trafficEntry{
 		Time:   time.Now(),
