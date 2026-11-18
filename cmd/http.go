@@ -19,7 +19,7 @@ func serveHTTP(addr, dataDir string) error {
 			return
 		}
 		log.Printf("[http] %s %s %s", r.RemoteAddr, r.Method, r.URL.Path)
-		fmt.Fprint(w, farmhousePage())
+		fmt.Fprint(w, farmhousePage(tlog.recent(25)))
 	})
 
 	mux.HandleFunc("/ca.crt", func(w http.ResponseWriter, r *http.Request) {

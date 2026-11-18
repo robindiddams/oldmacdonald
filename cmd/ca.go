@@ -3,6 +3,7 @@ package cmd
 import (
 	"crypto/rand"
 	"crypto/rsa"
+	"crypto/tls"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/pem"
@@ -30,13 +31,35 @@ var caInitCmd = &cobra.Command{
 	Short: "Generate the root CA (if it doesn't already exist)",
 	RunE: func(c *cobra.Command, args []string) error {
 		dataDir, _ := c.Flags().GetString("data-dir")
-		return caInit(dataDir)
+		return ensureCA(dataDir)
 	},
 }
 
-func caInit(dataDir string) error {
-	certPath := filepath.Join(dataDir, "ca", caCertFile)
-	keyPath := filepath.Join(dataDir, "ca", caKeyFile)
+// rootCA holds the loaded signing material for on-the-fly leaf generation.
+type rootCA struct {
+	tlsCert tls.Certificate // cert chain + CA private key
+	parent  *x509.Certificate
+}
+
+// ensureCA creates the root CA if missing and loads it.
+func ensureCA(dataDir string) error {
+	_, err := loadRootCA(dataDir)
+	if err == nil {
+		return nil
+	}
+	if err := generateCA(dataDir); err != nil {
+		return err
+	}
+	_, err = loadRootCA(dataDir)
+	return err
+}
+
+func caPaths(dataDir string) (string, string) {
+	return filepath.Join(dataDir, "ca", caCertFile), filepath.Join(dataDir, "ca", caKeyFile)
+}
+
+func generateCA(dataDir string) error {
+	certPath, keyPath := caPaths(dataDir)
 
 	if _, err := os.Stat(certPath); err == nil {
 		fmt.Printf("CA already exists: %s\n", certPath)
@@ -76,4 +99,17 @@ func caInit(dataDir string) error {
 	}
 	fmt.Printf("CA created:\n  cert: %s\n  key:  %s\n", certPath, keyPath)
 	return nil
+}
+
+func loadRootCA(dataDir string) (*rootCA, error) {
+	certPath, keyPath := caPaths(dataDir)
+	kp, err := tls.LoadX509KeyPair(certPath, keyPath)
+	if err != nil {
+		return nil, err
+	}
+	parent, err := x509.ParseCertificate(kp.Certificate[0])
+	if err != nil {
+		return nil, err
+	}
+	return &rootCA{tlsCert: kp, parent: parent}, nil
 }

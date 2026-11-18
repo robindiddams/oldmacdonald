@@ -1,8 +1,32 @@
 package cmd
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
-func farmhousePage() string {
+func farmhousePage(traffic []trafficEntry) string {
+	rows := ""
+	for _, e := range traffic {
+		status := fmt.Sprintf("%d", e.Status)
+		if e.Err != "" {
+			status = "ERR"
+		}
+		color := "#060"
+		if e.Status >= 400 || e.Err != "" {
+			color = "#a00"
+		}
+		path := e.Path
+		if path == "" {
+			path = "/"
+		}
+		rows += fmt.Sprintf(
+			`<tr><td>%s</td><td>%s</td><td>%s</td><td style="color: %s;">%s</td><td>%d</td></tr>`,
+			e.Time.Format("15:04:05"), e.Method, escapeHTML(e.Host+path), color, status, e.Bytes)
+	}
+	if rows == "" {
+		rows = `<tr><td colspan="5" style="color: #777;">No traffic yet. Point the iMac's web proxy at ` + farmIP + `:3128 and browse.</td></tr>`
+	}
 	return fmt.Sprintf(`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
@@ -50,11 +74,24 @@ table.status td.k { background: #dce6f1; font-weight: bold; width: 40%%; }
     <p style="font-size: 11px; color: #555;">Install: double-click the downloaded file &rarr; Keychain Access opens &rarr; add to the <b>System</b> keychain &rarr; open it, expand <b>Trust</b>, set to <b>Always Trust</b>.</p>
   </div>
 
+  <div class="panel">
+    <h2>Outbound Traffic (latest)</h2>
+    <table class="status">
+      <tr><td class="k">Time</td><td class="k">Method</td><td class="k">Request</td><td class="k">Status</td><td class="k">Bytes</td></tr>
+      %s
+    </table>
+  </div>
+
   <div id="footer">
     Old MacDonald had a farm. Hey, MAC-donald!
   </div>
 </div>
 </body>
 </html>
-`, farmIP, imacIP)
+`, farmIP, imacIP, rows)
+}
+
+func escapeHTML(s string) string {
+	r := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", "\"", "&quot;")
+	return r.Replace(s)
 }

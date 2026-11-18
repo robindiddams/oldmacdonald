@@ -18,8 +18,17 @@ var serveCmd = &cobra.Command{
 	RunE: func(c *cobra.Command, args []string) error {
 		dnsAddr, _ := c.Flags().GetString("dns-addr")
 		httpAddr, _ := c.Flags().GetString("http-addr")
+		proxyAddr, _ := c.Flags().GetString("proxy-addr")
 		dataDir, _ := c.Flags().GetString("data-dir")
 		upstreamFlag, _ := c.Flags().GetString("upstream")
+
+		if err := ensureCA(dataDir); err != nil {
+			return err
+		}
+		ca, err := loadRootCA(dataDir)
+		if err != nil {
+			return err
+		}
 
 		upstreams := upstreamsFromResolvConf()
 		if upstreamFlag != "" {
@@ -34,6 +43,10 @@ var serveCmd = &cobra.Command{
 		go func() {
 			errc <- serveHTTP(httpAddr, dataDir)
 		}()
+		go func() {
+			errC := serveProxy(proxyAddr, ca)
+			log.Printf("[proxy] exited: %v", errC)
+		}()
 		return <-errc
 	},
 }
@@ -41,6 +54,7 @@ var serveCmd = &cobra.Command{
 func init() {
 	serveCmd.Flags().String("dns-addr", farmIP+":53", "DNS listen address")
 	serveCmd.Flags().String("http-addr", farmIP+":80", "HTTP listen address")
+	serveCmd.Flags().String("proxy-addr", farmIP+":3128", "MITM proxy listen address")
 	serveCmd.Flags().String("data-dir", "data", "data directory (CA, configs, logs)")
 	serveCmd.Flags().String("upstream", "", "comma-separated upstream DNS servers (default: resolv.conf)")
 
