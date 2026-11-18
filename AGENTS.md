@@ -99,8 +99,6 @@ Everything runs as **one binary** with cobra subcommands.
 - Live logs: `ssh gateway.example 'journalctl -u oldmacdonald -f --no-pager'`
 - Log prefixes: `[dns]` queries, `[proxy]` inner requests + leaf signing,
   `[policy]` BLOCKED/allowed/denied, `[http]` farmhouse hits, `[ca]`.
-- GraceNote (iTunes CD metadata) lives on `cddbp.net` hosts, NOT
-  gracenote.com — historical CDDB domain.
 - When a site misbehaves: check traffic log for the real hostnames it pulls
   from; allow each (subdomains cover CDNs).
 - Fun known quirk: TLS teardown can be noisy (curl exit 56); harmless unless
