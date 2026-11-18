@@ -216,6 +216,17 @@ func (p *proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 		hostname = h
 	}
 
+	// The fence: default deny. Check BEFORE accepting the tunnel, so the
+	// client gets a clean 403 on the CONNECT instead of a TLS error.
+	if !p.policy.allows(hostname) {
+		log.Printf("[policy] BLOCKED CONNECT %s", hostname)
+		tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: "CONNECT", Host: hostname, Status: 403, Err: "blocked"})
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusForbidden)
+		fmt.Fprint(w, blockedPage(hostname))
+		return
+	}
+
 	hijacker, ok := w.(http.Hijacker)
 	if !ok {
 		http.Error(w, "hijack unsupported", http.StatusInternalServerError)
@@ -229,14 +240,6 @@ func (p *proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 
 	client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
 	tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: "CONNECT", Host: hostname})
-
-	// The fence: default deny. Check before forging any certs.
-	if !p.policy.allows(hostname) {
-		log.Printf("[policy] BLOCKED CONNECT %s", hostname)
-		tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: "CONNECT", Host: hostname, Status: 403, Err: "blocked"})
-		fmt.Fprint(client, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-		return
-	}
 
 	leaf, err := p.leaf.get(hostname)
 	if err != nil {
