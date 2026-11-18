@@ -5,7 +5,16 @@ import (
 	"strings"
 )
 
-func farmhousePage(traffic []trafficEntry) string {
+func farmhousePage(traffic []trafficEntry, allowed []string) string {
+	allowedRows := ""
+	for _, h := range allowed {
+		allowedRows += fmt.Sprintf(
+			`<tr><td>%s</td><td style="text-align: right;"><a href="/deny?host=%s" style="font-size: 11px;">[remove]</a></td></tr>`,
+			escapeHTML(h), h)
+	}
+	if allowedRows == "" {
+		allowedRows = `<tr><td colspan="2" style="color: #777;"><b>Default deny:</b> everything is blocked until you allow it below.</td></tr>`
+	}
 	rows := ""
 	for _, e := range traffic {
 		status := fmt.Sprintf("%d", e.Status)
@@ -96,13 +105,25 @@ table.status td.k { background: #dce6f1; font-weight: bold; width: 40%%; }
     </table>
   </div>
 
+  <div class="panel">
+    <h2>Access Control (allow list)</h2>
+    <table class="status">
+      %s
+    </table>
+    <form method="get" action="/allow" style="margin-top: 8px;">
+      <input type="text" name="host" size="28" placeholder="example.com"> 
+      <input type="submit" value="Allow site" style="font-family: Verdana, sans-serif; font-size: 12px;">
+      <span style="font-size: 11px; color: #555;">includes subdomains &mdash; e.g. "apple.com" allows swcdn.apple.com</span>
+    </form>
+  </div>
+
   <div id="footer">
     Old MacDonald had a farm. Hey, MAC-donald!
   </div>
 </div>
 </body>
 </html>
-`, farmIP, imacIP, farmIP, farmIP, rows)
+`, farmIP, imacIP, farmIP, farmIP, allowedRows, rows)
 }
 
 func escapeHTML(s string) string {

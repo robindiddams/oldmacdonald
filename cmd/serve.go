@@ -29,6 +29,8 @@ var serveCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		pol := loadPolicy(dataDir)
+		log.Printf("[policy] loaded allow list: %d entries", len(pol.Allowed))
 
 		upstreams := upstreamsFromResolvConf()
 		if upstreamFlag != "" {
@@ -41,10 +43,10 @@ var serveCmd = &cobra.Command{
 			errc <- serveDNS(dnsAddr, upstreams)
 		}()
 		go func() {
-			errc <- serveHTTP(httpAddr, dataDir)
+			errc <- serveHTTP(httpAddr, dataDir, pol)
 		}()
 		go func() {
-			errC := serveProxy(proxyAddr, ca)
+			errC := serveProxy(proxyAddr, ca, pol)
 			log.Printf("[proxy] exited: %v", errC)
 		}()
 		return <-errc

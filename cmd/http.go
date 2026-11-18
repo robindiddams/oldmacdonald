@@ -10,8 +10,26 @@ import (
 
 const caPath = "ca/rootCA.crt"
 
-func serveHTTP(addr, dataDir string) error {
+func serveHTTP(addr, dataDir string, pol *policy) error {
 	mux := http.NewServeMux()
+
+	mux.HandleFunc("/allow", func(w http.ResponseWriter, r *http.Request) {
+		host := r.URL.Query().Get("host")
+		if host != "" {
+			pol.add(host)
+			log.Printf("[policy] allowed %s (by %s)", normHost(host), r.RemoteAddr)
+		}
+		http.Redirect(w, r, "/", http.StatusFound)
+	})
+
+	mux.HandleFunc("/deny", func(w http.ResponseWriter, r *http.Request) {
+		host := r.URL.Query().Get("host")
+		if host != "" {
+			pol.remove(host)
+			log.Printf("[policy] denied %s (by %s)", normHost(host), r.RemoteAddr)
+		}
+		http.Redirect(w, r, "/", http.StatusFound)
+	})
 
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" {
@@ -19,7 +37,7 @@ func serveHTTP(addr, dataDir string) error {
 			return
 		}
 		log.Printf("[http] %s %s %s", r.RemoteAddr, r.Method, r.URL.Path)
-		fmt.Fprint(w, farmhousePage(tlog.recent(25)))
+		fmt.Fprint(w, farmhousePage(tlog.recent(25), pol.list()))
 	})
 
 	mux.HandleFunc("/ca.crt", func(w http.ResponseWriter, r *http.Request) {

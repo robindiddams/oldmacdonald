@@ -127,12 +127,14 @@ var legacyTLS = &tls.Config{
 
 type proxy struct {
 	leaf      *leafCache
+	policy    *policy
 	transport *http.Transport
 }
 
-func newProxy(ca *rootCA) *proxy {
+func newProxy(ca *rootCA, pol *policy) *proxy {
 	return &proxy{
-		leaf: &leafCache{ca: ca, leaves: map[string]*tls.Certificate{}},
+		leaf:   &leafCache{ca: ca, leaves: map[string]*tls.Certificate{}},
+		policy: pol,
 		transport: &http.Transport{
 			DisableKeepAlives: true,
 			Proxy:             nil,
@@ -140,8 +142,8 @@ func newProxy(ca *rootCA) *proxy {
 	}
 }
 
-func serveProxy(addr string, ca *rootCA) error {
-	p := newProxy(ca)
+func serveProxy(addr string, ca *rootCA, pol *policy) error {
+	p := newProxy(ca, pol)
 	srv := &http.Server{
 		Addr:    addr,
 		Handler: http.HandlerFunc(p.handleHTTP),
@@ -170,7 +172,17 @@ func (p *proxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 	last = strings.TrimSuffix(last, ".")
 	if _, isFarm := farmRecords[last+"."]; isFarm {
 		log.Printf("[http] %s %s %s (local, via proxy)", r.RemoteAddr, r.Method, r.URL.Host)
-		fmt.Fprint(w, farmhousePage(tlog.recent(25)))
+		fmt.Fprint(w, farmhousePage(tlog.recent(25), p.policy.list()))
+		return
+	}
+
+	// The fence: default deny.
+	if !p.policy.allows(r.URL.Host) {
+		log.Printf("[policy] BLOCKED %s %s", r.Method, r.URL.Host)
+		tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: r.Method, Host: r.URL.Host, Path: r.URL.Path, Status: 403, Err: "blocked"})
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusForbidden)
+		fmt.Fprint(w, blockedPage(r.URL.Host))
 		return
 	}
 
@@ -217,6 +229,14 @@ func (p *proxy) handleConnect(w http.ResponseWriter, r *http.Request) {
 
 	client.Write([]byte("HTTP/1.1 200 Connection Established\r\n\r\n"))
 	tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: "CONNECT", Host: hostname})
+
+	// The fence: default deny. Check before forging any certs.
+	if !p.policy.allows(hostname) {
+		log.Printf("[policy] BLOCKED CONNECT %s", hostname)
+		tlog.add(trafficEntry{Time: time.Now(), Client: r.RemoteAddr, Method: "CONNECT", Host: hostname, Status: 403, Err: "blocked"})
+		fmt.Fprint(client, "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+		return
+	}
 
 	leaf, err := p.leaf.get(hostname)
 	if err != nil {
