@@ -37,13 +37,24 @@ Everything runs as **one binary** with cobra subcommands.
   `--proxy-addr` (10.0.0.1:3128), `--data-dir`, `--upstream`.
 - `dns.go` — truthful forwarding resolver (github.com/miekg/dns), farm names
   answered locally from `farmRecords` map.
-- `http.go` — farmhouse web server. Routes: `/` (panel),
-  `/ca.crt` (CA download, `application/x-x509-ca-cert`),
-  `/allow?host=…`, `/deny?host=…` (policy management, redirect to `/`).
-- `farmhouse.go` — the 2007-style HTML control panel (server-rendered, NO
+- `http.go` — farmhouse web server. Routes: `/` (portal homepage with link
+  cards to `/servers` and `/config`), `/config` (the control panel),
+  `/servers` (+ `/servers/add`, `/servers/remove`; registry persisted to
+  `<data-dir>/servers.json`), `/ca.crt` (CA download,
+  `application/x-x509-ca-cert`), `/allow?host=…`, `/deny?host=…` (policy
+  management, redirect to `/config`).
+- `farmhouse.go` — the 2007-style config panel (server-rendered, NO
   JavaScript, no emoji — Snow Leopard can't render emoji). Shows status,
   CA download, proxy setup instructions, access-control list with add/remove
-  form, and the last 25 traffic entries.
+  form, and the last 25 traffic entries. Now lives at `/config`.
+- `home.go` — the `/` portal page with CSS-drawn server-rack icon.
+- `servers.go` / `serverspage.go` — server registry (address book only; it
+  does NOT start/stop anything) + its page. Stored in `servers.json`.
+- FTP is NOT part of this binary: the Pi runs **vsftpd** as a separate
+  systemd service (`/etc/vsftpd.conf`), anonymous-only, `listen_address=10.0.0.1`
+  (fence side only), `anon_root=/srv/ftp` with writable `/srv/ftp/pub`,
+  PASV ports 50000-50100, `pasv_address=10.0.0.1`. Kept separate so FTP can
+  be moved off the Pi later; the Servers page just records its address.
 - `proxy.go` — **explicit MITM HTTPS proxy** on :3128:
   - Plain HTTP: forwards honestly (absolute-URI requests).
   - CONNECT: hijacks, forges a leaf cert for the hostname (no SNI reliance —
@@ -75,7 +86,8 @@ Everything runs as **one binary** with cobra subcommands.
 - systemd unit: `/etc/systemd/system/oldmacdonald.service` (runs
   `serve --data-dir /var/lib/oldmacdonald --upstream 1.1.1.1`, restarts
   always). Fix the `User=` line to the actual SSH user, not `pi`.
-- Data: `/var/lib/oldmacdonald/` — `ca/rootCA.{crt,key}`, `policy.json`.
+- Data: `/var/lib/oldmacdonald/` — `ca/rootCA.{crt,key}`, `policy.json`,
+  `servers.json`.
 - Build on dev machine: native + `GOOS=linux GOARCH=arm64`.
 
 ## Snow Leopard constraints (remember these)
