@@ -17,7 +17,7 @@ func serversPage(servers []farmServer) string {
 			escapeHTML(s.Name), escapeHTML(url), s.Port, escapeHTML(path), escapeHTML(s.Name))
 	}
 	if rows == "" {
-		rows = `<tr><td colspan="5" style="color: #777;">No servers registered yet. Add the FTP barn below.</td></tr>`
+		rows = `<tr><td colspan="5" style="color: #777;">No servers registered yet. Add one below.</td></tr>`
 	}
 	return fmt.Sprintf(`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
@@ -44,7 +44,7 @@ table.status th { background: #dce6f1; }
 <body>
 <div id="wrap">
   <div id="header">
-    <h1>Farm Servers</h1>
+    <h1>Servers</h1>
     <p class="sub"><a href="/" style="color: #cfe0f2;">&larr; back to the portal</a></p>
   </div>
 
@@ -64,13 +64,13 @@ table.status th { background: #dce6f1; }
   </div>
 
   <div class="panel">
-    <h2>Connecting to the FTP Barn</h2>
-    <p style="font-size: 12px; line-height: 1.6;">The Pi runs an anonymous FTP server at <b>%s:21</b> (no password &mdash; log in as <b>anonymous</b>, any password). Files land in the public drop box.</p>
+    <h2>Connecting to the FTP Server</h2>
+    <p style="font-size: 12px; line-height: 1.6;">If the gateway runs an anonymous FTP server, it is available at <b>%s:21</b> (no password &mdash; log in as <b>anonymous</b>, any password). Files land in the public drop box.</p>
     <p style="font-size: 11px; color: #555;">From this Mac: Finder's <i>Connect to Server</i> (ftp://) is <b>read-only</b>. To upload, open <b>Terminal</b> and use the <b>ftp</b> command; to download, drag files out of the Finder window.</p>
   </div>
 
   <div id="footer">
-    Old MacDonald had a farm. Hey, MAC-donald!
+    Old MacDonald gatekeeper gateway
   </div>
 </div>
 </body>

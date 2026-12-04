@@ -34,13 +34,13 @@ func farmhousePage(traffic []trafficEntry, allowed []string) string {
 			e.Time.Format("15:04:05"), e.Method, escapeHTML(e.Host+path), color, status, e.Bytes)
 	}
 	if rows == "" {
-		rows = `<tr><td colspan="5" style="color: #777;">No traffic yet. Point the iMac's web proxy at ` + farmIP + `:3128 and browse.</td></tr>`
+		rows = `<tr><td colspan="5" style="color: #777;">No traffic yet. Point the client's web proxy at ` + farmIP + `:3128 and browse.</td></tr>`
 	}
 	return fmt.Sprintf(`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>Old MacDonald's Farmhouse</title>
+<title>Gateway Control Panel</title>
 <style type="text/css">
 body { background: #9cb2c4; font-family: Verdana, Geneva, sans-serif; font-size: 13px; color: #222; margin: 0; }
 #wrap { width: 720px; margin: 24px auto; }
@@ -61,31 +61,30 @@ table.status td.k { background: #dce6f1; font-weight: bold; width: 40%%; }
 <body>
 <div id="wrap">
   <div id="header">
-    <h1>Old MacDonald's Farmhouse</h1>
-    <p class="sub">Gateway control panel &mdash; E-I-E-I-O</p>
+    <h1>Gateway Control Panel</h1>
+    <p class="sub">Old MacDonald gatekeeper gateway</p>
   </div>
 
   <div class="panel">
     <h2>System Status</h2>
     <table class="status">
       <tr><td class="k">Gateway address</td><td>%s</td></tr>
-      <tr><td class="k">Your address (the iMac)</td><td>%s</td></tr>
+      <tr><td class="k">Protected client address</td><td>%s</td></tr>
       <tr><td class="k">DNS server</td><td>Running on this box (you are pointed at it)</td></tr>
-      <tr><td class="k">HTTPS proxy</td><td>Not yet built</td></tr>
-      <tr><td class="k">SSH proxy</td><td>Someday</td></tr>
+      <tr><td class="k">HTTPS proxy</td><td>Running (explicit MITM)</td></tr>
     </table>
   </div>
 
   <div class="panel">
     <h2>Root Certificate Authority</h2>
-    <p>To enable HTTPS interception, download and trust our root CA on this Mac:</p>
+    <p>To enable HTTPS interception, download and trust the gateway root CA on this Mac:</p>
     <p style="text-align:center;"><a class="button" href="/ca.crt">Download Root CA Certificate</a></p>
     <p style="font-size: 11px; color: #555;">Install: double-click the downloaded file &rarr; Keychain Access opens &rarr; add to the <b>System</b> keychain &rarr; open it, expand <b>Trust</b>, set to <b>Always Trust</b>.</p>
   </div>
 
   <div class="panel">
     <h2>Set Up the HTTPS Proxy</h2>
-    <p>Route this Mac's web traffic through the farm gateway:</p>
+    <p>Route this Mac's web traffic through the gateway:</p>
     <ol style="font-size: 12px; line-height: 1.6;">
       <li>Apple menu &rarr; <b>System Preferences</b> &rarr; <b>Network</b></li>
       <li>Select <b>Ethernet</b> (en0) &rarr; click <b>Advanced&hellip;</b> &rarr; <b>Proxies</b> tab</li>
@@ -118,12 +117,12 @@ table.status td.k { background: #dce6f1; font-weight: bold; width: 40%%; }
   </div>
 
   <div id="footer">
-    Old MacDonald had a farm. Hey, MAC-donald!
+    Old MacDonald gatekeeper gateway
   </div>
 </div>
 </body>
 </html>
-`, farmIP, imacIP, farmIP, farmIP, allowedRows, rows)
+`, farmIP, clientIP, farmIP, farmIP, allowedRows, rows)
 }
 
 func escapeHTML(s string) string {

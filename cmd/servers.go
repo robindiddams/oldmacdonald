@@ -9,9 +9,10 @@ import (
 	"sync"
 )
 
-// farmServer is an entry in the Servers page registry: a service on the farm
-// network the iMac can reach (e.g. the vsftpd server running on the Pi).
-// The registry is an address book only — it does not start or stop anything.
+// farmServer is an entry in the Servers page registry: a service on the
+// local network the protected machine can reach (e.g. an FTP server on the
+// gateway). The registry is an address book only — it does not start or stop
+// anything.
 type farmServer struct {
 	Name string `json:"name"`
 	Host string `json:"host"`

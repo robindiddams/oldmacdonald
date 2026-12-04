@@ -14,7 +14,7 @@ import (
 var farmRecords = map[string]string{
 	"oldmacdonald.": farmIP,
 	"farmhouse.":    farmIP,
-	"imac.":         imacIP,
+	"imac.":         clientIP,
 }
 
 type dnsServer struct {
@@ -74,7 +74,7 @@ func (s *dnsServer) forward(w dns.ResponseWriter, r *dns.Msg) {
 func upstreamsFromResolvConf() []string {
 	conf, err := dns.ClientConfigFromFile("/etc/resolv.conf")
 	if err != nil || len(conf.Servers) == 0 {
-		return []string{"8.8.8.8", "1.1.1.1"}
+		return []string{"1.1.1.1", "8.8.8.8"}
 	}
 	return conf.Servers
 }

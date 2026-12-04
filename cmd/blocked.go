@@ -7,7 +7,7 @@ func blockedPage(host string) string {
 <html>
 <head>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-<title>Blocked - Old MacDonald's Farmhouse</title>
+<title>Blocked - Old MacDonald Gateway</title>
 <style type="text/css">
 body { background: #9cb2c4; font-family: Verdana, Geneva, sans-serif; font-size: 13px; color: #222; margin: 0; }
 #wrap { width: 560px; margin: 48px auto; }
@@ -23,8 +23,8 @@ a { color: #0645ad; }
     <h1>Blocked at the fence</h1>
   </div>
   <div class="panel">
-    <p><b>%s</b> is not on the farm's allow list.</p>
-    <p>The request never left the property. To let it through, add an exception on the <a href="http://oldmacdonald/">farmhouse control panel</a>.</p>
+    <p><b>%s</b> is not on the gateway's allow list.</p>
+    <p>The request never left the gateway. To let it through, add an exception on the <a href="http://oldmacdonald/">gateway control panel</a>.</p>
   </div>
 </div>
 </body>

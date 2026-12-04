@@ -35,7 +35,7 @@ a:visited { color: #3a2f8f; }
 <div id="wrap">
   <div id="header">
     <h1>Old MacDonald's Farm</h1>
-    <p class="sub">Gateway portal &mdash; E-I-E-I-O</p>
+    <p class="sub">Gateway portal</p>
   </div>
 
   <div class="cards">
@@ -43,13 +43,13 @@ a:visited { color: #3a2f8f; }
 
     <td class="card">
       <h2><span class="rack"><span class="unit"><span class="led"></span><span class="slot"></span><span class="slot short"></span></span><span class="unit"><span class="led"></span><span class="slot"></span><span class="slot short"></span></span><span class="unit"><span class="led"></span><span class="slot"></span><span class="slot short"></span></span></span> Servers</h2>
-      <p>Registered farm services: file servers and friends. Currently: the anonymous FTP barn.</p>
+      <p>Services on the local network, such as the anonymous FTP server.</p>
       <p><a class="button" href="/servers">Go to Servers</a></p>
     </td>
 
     <td class="card">
       <h2>Config Panel</h2>
-      <p>The farmhouse control panel: fence allow list, outbound traffic log, CA certificate and proxy setup.</p>
+      <p>The gateway control panel: allow list, outbound traffic log, CA certificate and proxy setup.</p>
       <p><a class="button" href="/config">Go to Config</a></p>
     </td>
 
@@ -57,7 +57,7 @@ a:visited { color: #3a2f8f; }
   </div>
 
   <div id="footer">
-    Old MacDonald had a farm. Hey, MAC-donald!
+    Old MacDonald gatekeeper gateway
   </div>
 </div>
 </body>

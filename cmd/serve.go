@@ -8,8 +8,8 @@ import (
 )
 
 const (
-	farmIP = "10.0.0.1"
-	imacIP = "10.0.0.2"
+	farmIP   = "10.0.0.1"
+	clientIP = "10.0.0.2"
 )
 
 // farmHTTPAddr is where the farmhouse HTTP server listens; used by the proxy
@@ -18,7 +18,7 @@ var farmHTTPAddr = farmIP + ":80"
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
-	Short: "Run the farmhouse: DNS resolver + control panel",
+	Short: "Run the gateway: DNS resolver + control panel + proxy",
 	RunE: func(c *cobra.Command, args []string) error {
 		dnsAddr, _ := c.Flags().GetString("dns-addr")
 		httpAddr, _ := c.Flags().GetString("http-addr")
