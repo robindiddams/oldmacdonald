@@ -119,6 +119,8 @@ Everything runs as **one binary** with cobra subcommands.
 - **nftables walls** on the gateway: the client may only reach the gateway on
   53/80/3128; default-drop forwarding — closes the hardcoded-IP bypass.
 - **SSH proxy** (deliberately deferred; different trust model than web PKI).
+- **Apple internet-side services**, reverse engineered: iTunes, iChat,
+  Apple Mail.
 - Panel niceties: per-host notes/rules, path rules, log search.
 
 ## Conventions

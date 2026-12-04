@@ -21,15 +21,21 @@ control panel. No JavaScript, no emoji — your old browser will be fine.
   +---------------+            +---------------------------+      +--------+
 ```
 
-- **TLS time machine.** The Mac gets TLS 1.0/1.2 with RSA and AES-CBC; the
-  gateway talks modern TLS upstream. Leaf certs are forged on the fly.
-- **DNS never lies.** It resolves truthfully; blocking happens at the proxy,
-  where hardcoded-IP fallback can't dodge it.
-- **You hold the fence keys.** Default deny, or allow a domain and its
-  subdomains. The traffic log shows what a site actually pulls in, so you can
-  allow the CDNs too.
-- **Old-browser friendly.** Blocked HTTPS is answered inside the tunnel, so
-  Safari shows a real page instead of a certificate error.
+## Features
+
+- [x] MITM HTTPS proxy: legacy TLS to the Mac, modern TLS upstream, on-the-fly leaf certs
+- [x] Truthful DNS forwarder with local names
+- [x] Default-deny allowlist (host + subdomains); blocked HTTPS renders a real page in-tunnel
+- [x] Private root CA: auto-generated, downloadable, RSA/SHA-256 for old trust stores
+- [x] Web control panel: traffic log, allowlist, CA and proxy setup — no JS, no emoji
+- [x] Server registry for local services
+- [x] One-command installer + systemd unit
+
+## Roadmap
+
+- [ ] nftables egress wall on the gateway (closes the hardcoded-IP bypass)
+- [ ] SSH proxy (deferred; different trust model than web PKI)
+- [ ] Apple internet-side services, reverse engineered: iTunes, iChat, Apple Mail
 
 ## Install
 
@@ -59,7 +65,7 @@ and `--uninstall`. Architecture, flags, and legacy-TLS notes live in
 This is a MITM proxy: it can read all proxied HTTPS. Install its CA only on
 machines you own, and protect `<data-dir>/ca/rootCA.key`. The allowlist is
 enforced at the proxy; for a hard boundary, firewall the client so it can
-only reach the gateway (nftables is on the roadmap).
+only reach the gateway.
 
 ## Development
 
