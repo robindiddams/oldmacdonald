@@ -1,6 +1,6 @@
 # Old MacDonald
 
-**Snow Leopard can't internet anymore. This fixes that.**
+_i named my iMac 6,1 'donald' and then made this_
 
 Old MacDonald is a MITM HTTPS proxy that gets vintage Macs (built for OS X
 10.6) back on the modern internet. It speaks 2007 TLS to the Mac, modern TLS
