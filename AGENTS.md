@@ -2,14 +2,13 @@
 
 ## What this is
 
-A Go/cobra CLI (`oldmacdonald`) that runs a **gatekeeper gateway** for a
-legacy machine — originally an iMac 6,1 running OS X 10.6 Snow Leopard. The
-gateway runs on a small Linux box (a Raspberry Pi works well) connected
-directly to the legacy machine over a point-to-point ethernet link. The goal
-is NOT to make the old machine work on the modern internet — it's to make it
-compatible with the rest of the local network: **block almost all outbound
-traffic, let through only what's allowed**, with the owner in control from a
-web control panel.
+A Go/cobra CLI (`oldmacdonald`) that restores internet access for a legacy
+machine — originally an iMac 6,1 running OS X 10.6 Snow Leopard. It runs on a
+small Linux box (a Raspberry Pi works well) connected directly to the legacy
+machine over a point-to-point ethernet link, and acts as a **MITM HTTPS
+proxy**: legacy-compatible TLS on the client side, modern TLS upstream, with
+a truthful DNS forwarder and a web control panel. A default-deny allowlist is
+available for when you want the old machine fenced in.
 
 Everything runs as **one binary** with cobra subcommands.
 

@@ -8,10 +8,11 @@ import (
 
 var rootCmd = &cobra.Command{
 	Use:   "oldmacdonald",
-	Short: "Gatekeeper gateway for legacy machines",
-	Long: `oldmacdonald runs a default-deny DNS + HTTP/HTTPS gateway
-for a legacy machine: a truthful DNS forwarder, a MITM proxy with a
-per-host allowlist, and a small web control panel.`,
+	Short: "Get legacy Macs back on the internet",
+	Long: `oldmacdonald is a MITM HTTPS proxy that restores internet access
+for vintage macOS machines: legacy-compatible TLS on the client side,
+modern TLS upstream, plus a truthful DNS forwarder and a small web
+control panel.`,
 }
 
 func Execute() {

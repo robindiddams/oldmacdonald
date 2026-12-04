@@ -18,7 +18,7 @@ var farmHTTPAddr = farmIP + ":80"
 
 var serveCmd = &cobra.Command{
 	Use:   "serve",
-	Short: "Run the gateway: DNS resolver + control panel + proxy",
+	Short: "Run the proxy: DNS + control panel + MITM HTTPS",
 	RunE: func(c *cobra.Command, args []string) error {
 		dnsAddr, _ := c.Flags().GetString("dns-addr")
 		httpAddr, _ := c.Flags().GetString("http-addr")
