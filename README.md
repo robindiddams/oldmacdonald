@@ -8,7 +8,7 @@ to the rest of the world, and gives you a small web panel to see where your
 traffic goes and decide what's allowed.
 
 One static binary: DNS forwarder + explicit HTTP/HTTPS proxy + private CA +
-control panel. No JavaScript, no emoji — your old browser will be fine.
+control panel thats reachable from the mac
 
 ## How it works
 
